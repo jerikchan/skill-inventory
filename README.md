@@ -1,29 +1,37 @@
-# Create T3 App
+# Skill Inventory
 
-This is a [T3 Stack](https://create.t3.gg/) project bootstrapped with `create-t3-app`.
+A small internal catalog for managing reusable Skills. Signed-in users can create, edit, publish, and delete Skills. Clients can fetch published Markdown content by slug.
 
-## What's next? How do I make an app with this?
+## Stack
 
-We try to keep this project as simple as possible, so you can start with just the scaffolding we set up for you, and add additional things later when they become necessary.
+- Next.js 16 and React 19
+- tRPC for authenticated management operations
+- Drizzle ORM and PostgreSQL
+- Better Auth with GitHub sign-in
+- Vitest for business rule unit tests
 
-If you are not familiar with the different technologies used in this project, please refer to the respective docs. If you still are in the wind, please join our [Discord](https://t3.gg/discord) and ask for help.
+## Run with Docker Compose
 
-- [Next.js](https://nextjs.org)
-- [NextAuth.js](https://next-auth.js.org)
-- [Prisma](https://prisma.io)
-- [Drizzle](https://orm.drizzle.team)
-- [Tailwind CSS](https://tailwindcss.com)
-- [tRPC](https://trpc.io)
+Requirements: Node.js 24+, pnpm, and Docker or Podman.
 
-## Learn More
+Run `docker compose up --build` and open http://localhost:3000. Compose starts PostgreSQL with a named persistent volume, waits for database readiness, applies committed Drizzle SQL migrations, and starts the app. If port 3000 is occupied, run `APP_PORT=3001 docker compose up --build` and open http://localhost:3001. Local demo credentials are configured in `compose.yaml`; change the auth secret before any deployment.
 
-To learn more about the [T3 Stack](https://create.t3.gg/), take a look at the following resources:
+For local demos, create an account from the sign-in screen with any email address and a password of at least 8 characters. Better Auth stores the account in the local database, so this does not require GitHub OAuth. GitHub sign-in remains available when OAuth credentials are configured. Select **New skill**, save a draft, publish it, and open `/api/skills/<slug>` to see the public contract; unpublish and delete it to finish the demo.
 
-- [Documentation](https://create.t3.gg/)
-- [Learn the T3 Stack](https://create.t3.gg/en/faq#what-learning-resources-are-currently-available) — Check out these awesome tutorials
+## API
 
-You can check out the [create-t3-app GitHub repository](https://github.com/t3-oss/create-t3-app) — your feedback and contributions are welcome!
+`GET /api/skills/:slug` returns `{ name, slug, description, content }` for a published Skill. Drafts and unknown slugs return `404`.
 
-## How do I deploy this?
+Authenticated management operations are available through tRPC at `/api/trpc` under `skill.list`, `skill.get`, `skill.create`, `skill.update`, `skill.setStatus`, and `skill.delete`.
 
-Follow our deployment guides for [Vercel](https://create.t3.gg/en/deployment/vercel), [Netlify](https://create.t3.gg/en/deployment/netlify) and [Docker](https://create.t3.gg/en/deployment/docker) for more information.
+## Verify
+
+- `pnpm test` runs unit tests for Skill input validation and public visibility.
+- `pnpm test:api` runs API integration tests against the configured PostgreSQL database. It requires the database to be running and removes its fixture rows when complete.
+- `pnpm lint` runs ESLint.
+- `pnpm exec tsc --noEmit` checks TypeScript.
+- `pnpm build` creates a production build.
+
+## Demo flow
+
+Create a local account from the sign-in screen, create a Skill with a lowercase hyphenated slug and Markdown body, publish it, then open `/api/skills/<slug>` to show the client response. Unpublish it and show the endpoint returns `404`. Finish by deleting the Skill.

@@ -31,6 +31,38 @@ export const posts = createTable(
   ],
 );
 
+export const skills = createTable(
+  "skill",
+  (d) => ({
+    id: d.integer().primaryKey().generatedByDefaultAsIdentity(),
+    name: d.varchar({ length: 120 }).notNull(),
+    slug: d.varchar({ length: 80 }).notNull().unique(),
+    description: d.varchar({ length: 500 }).notNull().default(""),
+    content: d.text().notNull(),
+    status: d
+      .varchar({ enum: ["draft", "published"] })
+      .notNull()
+      .default("draft"),
+    createdById: d
+      .varchar({ length: 255 })
+      .notNull()
+      .references(() => user.id),
+    createdAt: d
+      .timestamp({ withTimezone: true })
+      .$defaultFn(() => new Date())
+      .notNull(),
+    updatedAt: d
+      .timestamp({ withTimezone: true })
+      .$defaultFn(() => new Date())
+      .$onUpdate(() => new Date())
+      .notNull(),
+  }),
+  (t) => [
+    index("skill_status_idx").on(t.status),
+    index("skill_slug_idx").on(t.slug),
+  ],
+);
+
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),

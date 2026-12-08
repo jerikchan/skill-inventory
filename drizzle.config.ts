@@ -8,5 +8,6 @@ export default {
   dbCredentials: {
     url: env.DATABASE_URL,
   },
-  tablesFilter: ["skill-inventory_*"],
+  tablesFilter: ["pg-drizzle_*", "user", "session", "account", "verification"],
+  migrations: { schema: "public", table: "__drizzle_migrations" },
 } satisfies Config;

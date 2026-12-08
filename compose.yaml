@@ -1,0 +1,30 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: skill_inventory
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d skill_inventory"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:password@db:5432/skill_inventory
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: local-demo-secret-change-before-deployment
+      BETTER_AUTH_GITHUB_CLIENT_ID: ""
+      BETTER_AUTH_GITHUB_CLIENT_SECRET: ""
+      NODE_ENV: production
+    ports:
+      - "${APP_PORT:-3000}:3000"
+volumes:
+  postgres_data:
