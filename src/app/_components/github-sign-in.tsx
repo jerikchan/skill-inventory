@@ -1,11 +1,12 @@
 "use client";
 
 import { authClient } from "~/server/better-auth/client";
+import { Button } from "~/components/ui/button";
 
 export function GitHubSignIn() {
   return (
-    <button
-      className="rounded-full bg-white/10 px-10 py-3 font-semibold no-underline transition hover:bg-white/20"
+    <Button
+      className="w-full"
       onClick={() =>
         authClient.signIn.social({
           provider: "github",
@@ -15,6 +16,6 @@ export function GitHubSignIn() {
       type="button"
     >
       Sign in with Github
-    </button>
+    </Button>
   );
 }
