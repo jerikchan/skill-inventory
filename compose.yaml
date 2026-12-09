@@ -12,19 +12,60 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  s3:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: rustfsadmin
+      RUSTFS_SECRET_KEY: rustfsadmin
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "false"
+    volumes:
+      - s3_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/health/ready"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  s3-init:
+    image: rustfs/rustfs:latest
+    depends_on:
+      s3:
+        condition: service_healthy
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        rc alias set local http://s3:9000 rustfsadmin rustfsadmin
+        rc bucket create --ignore-existing local/skillbox
+
   app:
     build: .
     depends_on:
       db:
         condition: service_healthy
+      s3:
+        condition: service_healthy
+      s3-init:
+        condition: service_completed_successfully
     environment:
       DATABASE_URL: postgresql://postgres:password@db:5432/skill_inventory
-      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_URL: http://localhost:${APP_PORT:-3000}
       BETTER_AUTH_SECRET: local-demo-secret-change-before-deployment
       BETTER_AUTH_GITHUB_CLIENT_ID: ""
       BETTER_AUTH_GITHUB_CLIENT_SECRET: ""
+      ALLOW_ANONYMOUS_READ: "false"
+      S3_ENDPOINT: http://s3:9000
+      S3_REGION: us-east-1
+      S3_BUCKET: skillbox
+      S3_ACCESS_KEY_ID: rustfsadmin
+      S3_SECRET_ACCESS_KEY: rustfsadmin
+      S3_FORCE_PATH_STYLE: "true"
       NODE_ENV: production
     ports:
       - "${APP_PORT:-3000}:3000"
+
 volumes:
   postgres_data:
+  s3_data:

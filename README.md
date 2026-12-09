@@ -18,7 +18,7 @@ Teams adopt coding agents and internal automation quickly, then hit the same dis
 - Web file-tree editing, ZIP import with atomic draft replacement, and byte-exact ZIP export.
 - Immutable semantic versions (`MAJOR.MINOR.PATCH`), `latest` channel rollback, version deprecation, draft deletion, and Skill archiving.
 - Zero-friction collaboration with per-Skill `Owner` and `Collaborator` roles plus global `Admin` governance.
-- Content-addressed file storage backed by any S3-compatible store (MinIO in local Docker Compose, or AWS S3, Cloudflare R2, and Alibaba Cloud OSS in production).
+- Content-addressed file storage backed by any S3-compatible store (RustFS in local Docker Compose, or AWS S3, Cloudflare R2, and Alibaba Cloud OSS in production).
 - Read-only `/api/v1` HTTP API with `skbox_pat_` personal access tokens, optional anonymous read mode, immutable file caching, and an OpenAPI 3.1 schema at `/api/v1/openapi.json`.
 
 Phase 2 adds team spaces, multi-round review workflows, the `skbox` CLI with lockfiles, GitHub import, and emergency yanking. See [docs/requirements.md](./docs/requirements.md) for the full roadmap.
@@ -30,7 +30,7 @@ Phase 2 adds team spaces, multi-round review workflows, the `skbox` CLI with loc
 - Hono for the read-only `/api/v1` REST API and OpenAPI schema
 - Drizzle ORM and PostgreSQL 17
 - Better Auth with email and password or GitHub OAuth
-- S3-compatible object storage (MinIO locally)
+- S3-compatible object storage (RustFS locally)
 - Vitest for unit and API integration tests
 
 ## Run locally with Docker Compose
@@ -43,7 +43,7 @@ Start the stack with one command:
 docker compose up --build
 ```
 
-Open `http://localhost:3000`. Docker Compose starts PostgreSQL with a persistent volume, waits for readiness, applies Drizzle SQL migrations, and starts the web app. If port `3000` is busy, override it with `APP_PORT=3001 docker compose up --build`.
+Open `http://localhost:3000`. Docker Compose starts PostgreSQL and RustFS (S3-compatible object storage) with persistent volumes, initializes the `skillbox` bucket, waits for readiness, applies Drizzle SQL migrations, and starts the web app. If port `3000` is busy, override it with `APP_PORT=3001 docker compose up --build`.
 
 Change `BETTER_AUTH_SECRET` in `compose.yaml` before deploying outside local development.
 
