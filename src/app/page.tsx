@@ -1,22 +1,60 @@
-import Image from "next/image";
+import { unstable_rethrow } from "next/navigation";
 
-export default function Home() {
+import { AuthRequiredState } from "~/components/layout/auth-required-state";
+import { SkillCatalog } from "~/components/skills/catalog/skill-catalog";
+import { env } from "~/env";
+import { getSession } from "~/server/better-auth/server";
+import { api, HydrateClient } from "~/trpc/server";
+
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    q?: string;
+    tag?: string;
+    owner?: string;
+    archived?: string;
+  }>;
+}) {
+  const params = await searchParams;
+  const initialQuery = params.q?.trim() ?? "";
+  const initialTag = params.tag?.trim().toLowerCase() ?? null;
+  const initialOwner = params.owner?.trim() ?? "";
+  const initialIncludeArchived = params.archived === "true";
+
+  const session = await getSession();
+  const isAuthenticated = Boolean(session?.user);
+  const canRead = isAuthenticated || env.ALLOW_ANONYMOUS_READ;
+
+  if (!canRead) {
+    return <AuthRequiredState nextPath="/" />;
+  }
+
+  try {
+    await Promise.all([
+      api.skill.list.prefetch({
+        q: initialQuery || undefined,
+        tag: initialTag ?? undefined,
+        owner: initialOwner || undefined,
+        includeArchived: initialIncludeArchived,
+        page: 1,
+        limit: 12,
+      }),
+      api.tag.listAll.prefetch({ limit: 50 }),
+    ]);
+  } catch (error) {
+    unstable_rethrow(error);
+  }
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-background px-6 text-foreground">
-      <div className="flex max-w-md flex-col items-center gap-4 text-center">
-        <Image
-          src="/logo.svg"
-          alt="Skillbox"
-          width={56}
-          height={56}
-          className="rounded-xl"
-          priority
-        />
-        <h1 className="text-2xl font-semibold tracking-tight">Skillbox</h1>
-        <p className="text-sm text-muted-foreground">
-          Self-hosted Agent Skill Registry for internal teams.
-        </p>
-      </div>
-    </main>
+    <HydrateClient>
+      <SkillCatalog
+        isAuthenticated={isAuthenticated}
+        initialQuery={initialQuery}
+        initialTag={initialTag}
+        initialOwner={initialOwner}
+        initialIncludeArchived={initialIncludeArchived}
+      />
+    </HydrateClient>
   );
 }
