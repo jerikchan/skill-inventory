@@ -25,6 +25,9 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-blue-ink: var(--brand-blue-ink);
+  --color-brand-yellow: var(--brand-yellow);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -74,7 +77,14 @@
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
+  --radius: 0.875rem;
+  --brand-blue: #3957ff;
+  --brand-blue-ink: #1f2c8f;
+  --brand-yellow: #ffd633;
+  --glass-bg: rgba(255, 255, 255, 0.72);
+  --glass-bg-scrolled: rgba(255, 255, 255, 0.94);
+  --glass-border: rgba(60, 60, 67, 0.12);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -119,6 +129,13 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --brand-blue: #5e77ff;
+  --brand-blue-ink: #c8d2ff;
+  --brand-yellow: #ffd633;
+  --glass-bg: rgba(23, 23, 26, 0.72);
+  --glass-bg-scrolled: rgba(23, 23, 26, 0.92);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 @layer base {
@@ -126,9 +143,58 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
   }
   html {
-    @apply font-sans;
+    @apply scroll-smooth font-sans;
+  }
+}
+
+@layer components {
+  .apple-divider {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(60, 60, 67, 0.15) 20% 80%,
+      transparent
+    );
+  }
+
+  .dark .apple-divider {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.14) 20% 80%,
+      transparent
+    );
+  }
+
+  .hero-glow {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 9999px;
+    filter: blur(80px);
+    opacity: 0.45;
+  }
+
+  .install-card-glow {
+    position: relative;
+    background: linear-gradient(
+      135deg,
+      rgba(0, 122, 255, 0.14),
+      rgba(175, 82, 222, 0.08),
+      rgba(255, 255, 255, 0.85)
+    );
+    box-shadow: var(--glass-shadow);
+  }
+
+  .dark .install-card-glow {
+    background: linear-gradient(
+      135deg,
+      rgba(57, 87, 255, 0.22),
+      rgba(175, 82, 222, 0.14),
+      rgba(28, 28, 30, 0.88)
+    );
   }
 }

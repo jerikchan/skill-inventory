@@ -1,11 +1,30 @@
 import { TRPCError } from "@trpc/server";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { createTRPCRouter, protectedProcedure } from "~/server/api/trpc";
+import {
+  createTRPCRouter,
+  protectedProcedure,
+  publicProcedure,
+} from "~/server/api/trpc";
 import { skills } from "~/server/db/schema";
 import { skillInput, skillStatus } from "~/server/skills/domain";
 
 export const skillRouter = createTRPCRouter({
+  listPublished: publicProcedure.query(({ ctx }) =>
+    ctx.db.query.skills.findMany({
+      where: eq(skills.status, "published"),
+      orderBy: [desc(skills.updatedAt)],
+      columns: {
+        id: true,
+        name: true,
+        slug: true,
+        description: true,
+        content: true,
+        status: true,
+        updatedAt: true,
+      },
+    }),
+  ),
   list: protectedProcedure.query(({ ctx }) =>
     ctx.db.query.skills.findMany({ orderBy: [desc(skills.updatedAt)] }),
   ),

@@ -1,5 +1,5 @@
-import { SkillDashboard } from "~/app/_components/skill-dashboard";
+import { SkillHome } from "~/app/_components/skill-home";
 
 export default function Home() {
-  return <SkillDashboard />;
+  return <SkillHome />;
 }
