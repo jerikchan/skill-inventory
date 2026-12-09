@@ -6,9 +6,9 @@ import { Geist } from "next/font/google";
 import { TRPCReactProvider } from "~/trpc/react";
 
 export const metadata: Metadata = {
-  title: "Skill Inventory",
-  description: "Manage and publish reusable internal skills",
-  icons: [{ rel: "icon", url: "/favicon.ico" }],
+  title: "Skillbox",
+  description: "Self-hosted Agent Skill Registry for internal teams",
+  icons: [{ rel: "icon", url: "/logo.svg" }],
 };
 
 const geist = Geist({
