@@ -4,68 +4,68 @@
 
 # Skillbox (`skbox`)
 
-Skillbox (`skbox`) is a self-hosted Agent Skill Registry for internal teams. Team members create, edit, publish, and version reusable Agent Skills in a web interface. Internal plugins, agents, and clients read published Skill packages through a read-only HTTP API.
+Skillbox（`skbox`）是一个面向内部团队的自托管 Agent Skill Registry。团队成员可以通过 Web 界面创建、编辑、发布和版本化管理可复用的 Agent Skill；内部插件、Agent 和客户端则通过只读 HTTP API 读取已发布的 Skill 包。
 
-> Project status. The repository currently runs the initial single-Markdown prototype in `compose.yaml`. The full MVP architecture (structured Agent Skill packages, immutable versions, `skbox-v1` package hashing, S3 object storage, read-only PATs, and `/api/v1` with OpenAPI 3.1) is specified in [docs/requirements.md](./docs/requirements.md) and [docs/design.md](./docs/design.md).
+> **项目状态。** 当前仓库在 `compose.yaml` 中运行的是初始的单 Markdown 原型。完整的 MVP 架构（结构化 Agent Skill 包、不可变版本、`skbox-v1` 包哈希、S3 对象存储、只读 PAT 以及带 OpenAPI 3.1 的 `/api/v1` 接口）详见 [docs/requirements.md](./docs/requirements.md) 和 [docs/design.md](./docs/design.md)。
 
-## Why Skillbox
+## 为什么选择 Skillbox
 
-Teams adopt coding agents and internal automation quickly, then hit the same distribution problem. Prompts and helper scripts scatter across wikis, chat threads, and personal folders. Skillbox gives your organization one internal registry with clear ownership, immutable releases, and a stable HTTP API for plugins.
+团队在快速引入编码 Agent 和内部自动化工具后，往往会遇到相同的分发难题。提示词和辅助脚本散落在 Wiki、聊天记录和个人目录中。Skillbox 为组织提供统一的内部 Registry，具备清晰的归属权、不可变的发布版本以及面向插件的稳定 HTTP API。
 
-## Planned MVP capabilities
+## 规划中的 MVP 能力
 
-- Structured Agent Skill packages with `SKILL.md` frontmatter validation, path safety checks, and deterministic `skbox-v1` SHA-256 package hashing.
-- Web file-tree editing, ZIP import with atomic draft replacement, and byte-exact ZIP export.
-- Immutable semantic versions (`MAJOR.MINOR.PATCH`), `latest` channel rollback, version deprecation, draft deletion, and Skill archiving.
-- Zero-friction collaboration with per-Skill `Owner` and `Collaborator` roles plus global `Admin` governance.
-- Content-addressed file storage backed by any S3-compatible store (RustFS in local Docker Compose, or AWS S3, Cloudflare R2, and Alibaba Cloud OSS in production).
-- Read-only `/api/v1` HTTP API with `skbox_pat_` personal access tokens, optional anonymous read mode, immutable file caching, and an OpenAPI 3.1 schema at `/api/v1/openapi.json`.
+- 结构化 Agent Skill 包，支持 `SKILL.md` frontmatter 校验、路径安全检查以及确定性的 `skbox-v1` SHA-256 包哈希。
+- Web 文件树编辑、原子化替换草稿的 ZIP 导入，以及字节级精确的 ZIP 导出。
+- 不可变语义化版本（`MAJOR.MINOR.PATCH`）、`latest` 通道回滚、版本弃用、草稿删除以及 Skill 归档。
+- 零冷启动门槛的多人协作，支持单个 Skill 级别的 `Owner`（所有者）和 `Collaborator`（协作者）角色，以及全局 `Admin`（管理员）治理。
+- 基于任意 S3 兼容存储的内容寻址文件存储（本地 Docker Compose 使用 RustFS，生产环境支持 AWS S3、Cloudflare R2 和阿里云 OSS）。
+- 只读 `/api/v1` HTTP API，支持 `skbox_pat_` 个人访问令牌（PAT）、可选匿名只读模式、不可变文件缓存，以及位于 `/api/v1/openapi.json` 的 OpenAPI 3.1 规范。
 
-Phase 2 adds team spaces, multi-round review workflows, the `skbox` CLI with lockfiles, GitHub import, and emergency yanking. See [docs/requirements.md](./docs/requirements.md) for the full roadmap.
+二期将新增团队空间、多轮审核流、带 lockfile 的 `skbox` CLI、GitHub 导入以及紧急下架（Yank）。完整路线图见 [docs/requirements.md](./docs/requirements.md)。
 
-## Tech stack
+## 技术栈
 
-- Next.js 16 and React 19
-- tRPC v11 for authenticated web mutations and queries
-- Hono for the read-only `/api/v1` REST API and OpenAPI schema
-- Drizzle ORM and PostgreSQL 17
-- Better Auth with email and password or GitHub OAuth
-- S3-compatible object storage (RustFS locally)
-- Vitest for unit and API integration tests
+- Next.js 16 与 React 19
+- tRPC v11，用于鉴权后的 Web 变更与查询
+- Hono，用于只读 `/api/v1` REST API 与 OpenAPI 规范
+- Drizzle ORM 与 PostgreSQL 17
+- Better Auth，支持邮箱密码登录或 GitHub OAuth
+- S3 兼容对象存储（本地使用 RustFS）
+- Vitest，用于单元测试与 API 集成测试
 
-## Run locally with Docker Compose
+## 使用 Docker Compose 本地运行
 
-Requirements include Node.js 24+, pnpm, and Docker or Podman.
+本地运行需要 Node.js 24+、pnpm，以及 Docker 或 Podman。
 
-Start the stack with one command:
+使用一条命令启动整套服务：
 
 ```bash
 docker compose up --build
 ```
 
-Open `http://localhost:3000`. Docker Compose starts PostgreSQL and RustFS (S3-compatible object storage) with persistent volumes, initializes the `skillbox` bucket, waits for readiness, applies Drizzle SQL migrations, and starts the web app. If port `3000` is busy, override it with `APP_PORT=3001 docker compose up --build`.
+打开 `http://localhost:3000`。Docker Compose 会启动带持久化卷的 PostgreSQL 和 RustFS（S3 兼容对象存储），初始化 `skillbox` 存储桶，等待服务就绪，执行 Drizzle SQL 迁移，并启动 Web 应用。如果 `3000` 端口已被占用，可通过 `APP_PORT=3001 docker compose up --build` 指定其他端口。
 
-Change `BETTER_AUTH_SECRET` in `compose.yaml` before deploying outside local development.
+在非本地开发环境中部署前，请务必修改 `compose.yaml` 中的 `BETTER_AUTH_SECRET`。
 
-## Local demo walkthrough (current prototype)
+## 本地演示流程（当前原型）
 
-1. Open the sign-in screen and register with any email address and a password of at least 8 characters. GitHub OAuth works when `BETTER_AUTH_GITHUB_CLIENT_ID` and `BETTER_AUTH_GITHUB_CLIENT_SECRET` are configured.
-2. Create a Skill with a lowercase hyphenated slug and Markdown body, save the draft, and publish it.
-3. Request `GET /api/skills/<slug>` to inspect the published JSON payload.
-4. Unpublish or delete the Skill and verify that `GET /api/skills/<slug>` returns `404`.
+1. 打开登录页面，使用任意邮箱和至少 8 位密码注册账号。配置 `BETTER_AUTH_GITHUB_CLIENT_ID` 和 `BETTER_AUTH_GITHUB_CLIENT_SECRET` 后即可启用 GitHub OAuth。
+2. 创建一个带有小写连字符 slug 和 Markdown 正文的 Skill，保存草稿并发布。
+3. 请求 `GET /api/skills/<slug>` 查看已发布的 JSON 数据。
+4. 取消发布或删除该 Skill，并验证 `GET /api/skills/<slug>` 返回 `404`。
 
-## Verification commands
+## 验证命令
 
-Run these checks from the repository root:
+在仓库根目录执行以下检查：
 
 ```bash
-pnpm check      # ESLint and TypeScript typecheck
-pnpm test       # Unit tests
-pnpm test:api   # API integration tests (requires running PostgreSQL)
-pnpm build      # Production Next.js build
+pnpm check      # ESLint 与 TypeScript 类型检查
+pnpm test       # 单元测试
+pnpm test:api   # API 集成测试（需要运行中的 PostgreSQL）
+pnpm build      # Next.js 生产构建
 ```
 
-## Documentation
+## 文档
 
-- [Product requirements and roadmap (v0.5)](./docs/requirements.md)
-- [Architecture and technical design (v1.0)](./docs/design.md)
+- [产品需求与路线图（v0.5）](./docs/requirements.md)
+- [架构与技术设计（v1.0）](./docs/design.md)
