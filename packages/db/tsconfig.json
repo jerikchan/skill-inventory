@@ -1,0 +1,6 @@
+{
+  "extends": "@skill-inventory/config/tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true
+  }
+}

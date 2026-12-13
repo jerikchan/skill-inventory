@@ -1,0 +1,3 @@
+{
+  "extends": "@skill-inventory/config/tsconfig.base.json"
+}
