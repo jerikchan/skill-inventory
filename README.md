@@ -37,6 +37,8 @@ This project uses PostgreSQL with Drizzle ORM.
 pnpm run db:push
 ```
 
+4. Set `SKILL_API_TOKEN` in `apps/server/.env` to a random string of at least 16 characters. Clients send it as `Authorization: Bearer <token>` when they call `GET /api/v1/skills`. The server refuses to start without it. The app is meant to run on an internal network. If the token leaks, replace the value and restart the server.
+
 Then, run the development server:
 
 ```bash

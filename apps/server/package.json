@@ -3,13 +3,14 @@
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
+    "auth:generate": "varlock run -- pnpm dlx auth@latest generate --config src/services.ts --output ../../packages/db/src/schema/auth.ts --yes",
     "build": "tsdown",
     "check-types": "tsc --noEmit",
     "compile": "bun build --compile --no-compile-autoload-dotenv --minify --sourcemap --bytecode ./src/index.ts --outfile server",
     "dev": "tsx watch src/index.ts",
-    "start": "node dist/index.mjs",
     "env:generate": "varlock codegen",
-    "auth:generate": "varlock run -- pnpm dlx auth@latest generate --config src/services.ts --output ../../packages/db/src/schema/auth.ts --yes"
+    "start": "node dist/index.mjs",
+    "test": "varlock run -- tsx --test test/*.test.ts"
   },
   "dependencies": {
     "@hono/node-server": "^2.1.11",
@@ -18,6 +19,7 @@
     "@skill-inventory/auth": "workspace:*",
     "@skill-inventory/db": "workspace:*",
     "@trpc/server": "catalog:",
+    "drizzle-orm": "catalog:",
     "better-auth": "catalog:",
     "evlog": "catalog:",
     "hono": "^5.0.0",

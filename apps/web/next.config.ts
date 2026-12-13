@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   reactCompiler: true,
   output: "standalone",
+  transpilePackages: ["@skill-inventory/api", "@skill-inventory/db"],
 };
 
 export default withVarlock(nextConfig);

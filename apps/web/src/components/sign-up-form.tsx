@@ -29,7 +29,7 @@ export default function SignUpForm({ onSwitchToSignIn }: { onSwitchToSignIn: () 
         },
         {
           onSuccess: () => {
-            router.push("/dashboard");
+            router.push("/skills");
             toast.success("Sign up successful");
           },
           onError: (error) => {

@@ -21,7 +21,8 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "@skill-inventory/ui/*": ["../../packages/ui/src/*"]
+      "@skill-inventory/ui/*": ["../../packages/ui/src/*"],
+      "@skill-inventory/db/*": ["../../packages/db/src/*"]
     }
   },
   "include": [
